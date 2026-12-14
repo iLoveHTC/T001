@@ -131,12 +131,9 @@
             <span :class="['text-[10px] px-2 py-0.5 rounded font-bold', attrBadge(item.attribute)]">{{ item.attribute }}</span>
           </div>
           
-          <!-- 點陣圖顯示區（預設讀取 sprites/v7_{id}.png，無圖檔自動顯示階段圖示） -->
+          <!-- 內建點陣風格 SVG 圖示 -->
           <div class="w-16 h-16 my-2 bg-slate-950 rounded-xl flex items-center justify-center border border-slate-800 group-hover:border-amber-500/40 transition overflow-hidden">
-            <img v-if="!item.imgFailed" :src="'sprites/v7_' + item.id + '.png'" :alt="item.name"
-              @error="item.imgFailed = true"
-              class="w-12 h-12 object-contain pixel-art group-hover:scale-110 transition duration-300">
-            <span v-else class="text-2xl group-hover:scale-110 transition duration-300">{{ getStageIcon(item.stage) }}</span>
+            <monster-icon :monster="item" :size="44" class="group-hover:scale-110 transition duration-300"></monster-icon>
           </div>
           
           <div class="text-sm font-bold text-center line-clamp-1 mt-1 text-slate-200 group-hover:text-white">{{ item.name }}</div>
@@ -290,10 +287,7 @@
         
         <div class="flex items-center gap-4 border-b border-slate-800 pb-5">
           <div class="w-20 h-20 bg-slate-950 rounded-2xl flex items-center justify-center border border-slate-700/80 shadow-inner flex-shrink-0 overflow-hidden">
-            <img v-if="!activeMonster.imgFailed" :src="'sprites/v7_' + activeMonster.id + '.png'" :alt="activeMonster.name"
-              @error="activeMonster.imgFailed = true"
-              class="w-16 h-16 object-contain pixel-art">
-            <span v-else class="text-4xl">{{ getStageIcon(activeMonster.stage) }}</span>
+            <monster-icon :monster="activeMonster" :size="56"></monster-icon>
           </div>
           <div>
             <div class="flex items-center gap-2">
@@ -374,7 +368,7 @@
 
   <script>
     const { createApp } = Vue;
-    createApp({
+    const app = createApp({
       data() {
         const rawMonsters = [{"id": "0", "name": "燈燈獸", "jpName": "トモリモン", "stage": "幼年期1", "attribute": "無屬性", "dp": "0", "weight": "5", "power": "0", "hungerCd": "3", "poopCd": "3", "jogress": "不行", "sleepTime": "沒有", "careHearts": "1顆", "evolutions": [{"target": "鬼火獸", "conditions": {"時間": "10分鐘"}}]}, {"id": "1", "name": "鬼火獸", "jpName": "オニビモン", "stage": "幼年期2", "attribute": "無屬性", "dp": "50", "weight": "8", "power": "0", "hungerCd": "30", "poopCd": "60", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "2顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "努力": "3+", "時間": "12小時"}}, {"target": "埴輪獸", "conditions": {"照顧": "1+", "努力": "0-2", "時間": "12小時"}}, {"target": "？", "conditions": {"照顧": "0", "努力": "2+", "時間": "12小時"}}, {"target": "妖狐獸", "conditions": {"照顧": "0", "努力": "0-1", "時間": "12小時"}}]}, {"id": "2", "name": "?", "jpName": "ワンコモン", "stage": "成長期", "attribute": "疫苗種", "dp": "50", "weight": "12", "power": "25", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "2顆", "evolutions": [{"target": "石獅獸", "conditions": {"照顧": "1+", "努力": "3+", "時間": "24小時"}}, {"target": "武士獸", "conditions": {"照顧": "1+", "努力": "0-2", "時間": "24小時"}}, {"target": "木芥獸", "conditions": {"照顧": "0", "努力": "2+", "時間": "24小時"}}, {"target": "?", "conditions": {"照顧": "0", "努力": "0-1", "時間": "24小時"}}]}, {"id": "3", "name": "埴輪獸", "jpName": "ハニモン", "stage": "成長期", "attribute": "資料種", "dp": "50", "weight": "12", "power": "20", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "3顆", "evolutions": [{"target": "木芥獸", "conditions": {"照顧": "1+", "努力": "2+", "時間": "24小時"}}, {"target": "庫加獸", "conditions": {"照顧": "1+", "努力": "0-1", "時間": "24小時"}}, {"target": "?", "conditions": {"照顧": "0", "努力": "4", "時間": "24小時"}}, {"target": "貝殼獸", "conditions": {"照顧": "0", "努力": "0-3", "時間": "24小時"}}]}, {"id": "4", "name": "？", "jpName": "ガサモン", "stage": "成長期", "attribute": "病毒種", "dp": "50", "weight": "10", "power": "15", "hungerCd": "40", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "2顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "努力": "3+", "時間": "24小時"}}, {"target": "貝殼獸", "conditions": {"照顧": "1+", "努力": "0-2", "時間": "24小時"}}, {"target": "武士獸", "conditions": {"照顧": "0", "努力": "1+", "時間": "24小時"}}, {"target": "銳啄獸", "conditions": {"照顧": "0", "努力": "0", "時間": "24小時"}}]}, {"id": "5", "name": "妖狐獸", "jpName": "レナモン", "stage": "成熟期", "attribute": "資料種", "dp": "50", "weight": "10", "power": "10", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "努力": "4", "時間": "24小時"}}, {"target": "銳啄獸", "conditions": {"照顧": "1+", "努力": "0-3", "時間": "24小時"}}, {"target": "石獅獸", "conditions": {"照顧": "0", "努力": "3+", "時間": "24小時"}}, {"target": "庫加獸", "conditions": {"照顧": "0", "努力": "0-2", "時間": "24小時"}}]}, {"id": "6", "name": "石獅獸", "jpName": "シーサモン", "stage": "成熟期", "attribute": "疫苗種", "dp": "50", "weight": "15", "power": "44", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "機偶獸", "conditions": {}}]}, {"id": "7", "name": "銳啄獸", "jpName": "ペックモン", "stage": "成熟期", "attribute": "疫苗種", "dp": "50", "weight": "12", "power": "32", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "八咫鴉獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "烏鴉天狗獸", "conditions": {}}]}, {"id": "8", "name": "木芥獸", "jpName": "コケシモン", "stage": "成熟期", "attribute": "資料種", "dp": "50", "weight": "18", "power": "50", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "機偶獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "海蛞蝓獸", "conditions": {}}, {"target": "朧魂獸", "conditions": {}}]}, {"id": "9", "name": "貝殼獸", "jpName": "シェルモン", "stage": "成熟期", "attribute": "資料種", "dp": "50", "weight": "15", "power": "40", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "海蛞蝓獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "八咫鴉獸", "conditions": {}}, {"target": "機偶獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "10", "name": "武士獸", "jpName": "ムシャモン", "stage": "成熟期", "attribute": "病毒種", "dp": "50", "weight": "20", "power": "36", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "朧魂獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "烏鴉天狗獸", "conditions": {}}, {"target": "機偶獸", "conditions": {}}]}, {"id": "11", "name": "庫加獸", "jpName": "フーガモン", "stage": "成熟期", "attribute": "病毒種", "dp": "50", "weight": "20", "power": "48", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "烏鴉天狗獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "朧魂獸", "conditions": {}}, {"target": "海蛞蝓獸", "conditions": {}}]}, {"id": "12", "name": "?", "jpName": "マネキモン", "stage": "成熟期", "attribute": "疫苗種", "dp": "50", "weight": "20", "power": "55", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "八咫鴉獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "13", "name": "?", "jpName": "？", "stage": "成熟期", "attribute": "病毒種", "dp": "50", "weight": "18", "power": "60", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "14", "name": "?", "jpName": "シシマモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "25", "power": "100", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "3顆", "evolutions": [{"target": "天照獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "天照獸", "conditions": {}}, {"target": "阿瑪比埃獸", "conditions": {}}, {"target": "斬伐獸", "conditions": {}}]}, {"id": "15", "name": "八咫鴉獸", "jpName": "ヤタガラモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "22", "power": "84", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "鴉神獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "輝夜獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "16", "name": "機偶獸", "jpName": "カラクルモン", "stage": "完全體", "attribute": "資料種", "dp": "60", "weight": "28", "power": "110", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "龍宮獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "鴉神獸", "conditions": {}}, {"target": "龍宮獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "17", "name": "海蛞蝓獸", "jpName": "マリンブルモン", "stage": "完全體", "attribute": "資料種", "dp": "60", "weight": "25", "power": "92", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "3顆", "evolutions": [{"target": "龍宮獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "天照獸", "conditions": {}}, {"target": "輝夜獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "18", "name": "朧魂獸", "jpName": "オボロモン", "stage": "完全體", "attribute": "病毒種", "dp": "60", "weight": "20", "power": "88", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "3顆", "evolutions": [{"target": "斬伐獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "?", "conditions": {}}, {"target": "天照獸", "conditions": {}}]}, {"id": "19", "name": "烏鴉天狗獸", "jpName": "カラテンモン", "stage": "完全體", "attribute": "病毒種", "dp": "60", "weight": "20", "power": "80", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "斬伐獸", "conditions": {}}, {"target": "鴉神獸", "conditions": {}}]}, {"id": "20", "name": "?", "jpName": "ダルマモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "28", "power": "96", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "阿瑪比埃獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "天照獸", "conditions": {}}, {"target": "天照獸", "conditions": {}}]}, {"id": "21", "name": "?", "jpName": "？", "stage": "完全體", "attribute": "病毒種", "dp": "60", "weight": "25", "power": "105", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "阿瑪比埃獸", "conditions": {}}, {"target": "龍宮獸", "conditions": {}}]}, {"id": "22", "name": "天照獸", "jpName": "アマテラスモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "35", "power": "170", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "23", "name": "鴉神獸", "jpName": "レイヴモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "28", "power": "155", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "爆裂型態", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "24", "name": "輝夜獸", "jpName": "カグヤモン", "stage": "究極體", "attribute": "資料種", "dp": "60", "weight": "35", "power": "160", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "25", "name": "龍宮獸", "jpName": "リュウグウモン", "stage": "究極體", "attribute": "資料種", "dp": "60", "weight": "30", "power": "180", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "26", "name": "斬伐獸", "jpName": "ザンバモン", "stage": "究極體", "attribute": "病毒種", "dp": "60", "weight": "35", "power": "140", "hungerCd": "60", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}]}, {"id": "27", "name": "?", "jpName": "テングモン", "stage": "究極體", "attribute": "病毒種", "dp": "60", "weight": "32", "power": "165", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "28", "name": "阿瑪比埃獸", "jpName": "アリエモン", "stage": "究極體", "attribute": "資料種", "dp": "60", "weight": "30", "power": "145", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}]}, {"id": "29", "name": "?", "jpName": "？", "stage": "究極體", "attribute": "病毒種", "dp": "60", "weight": "28", "power": "150", "hungerCd": "60", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}]}, {"id": "30", "name": "閻魔獸", "jpName": "エンマモン", "stage": "究極體", "attribute": "病毒種", "dp": "70", "weight": "38", "power": "205", "hungerCd": "70", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": []}].map(m => ({ ...m, imgFailed: false }));
         return {
@@ -462,7 +456,133 @@
           return 'bg-slate-800 text-slate-300 border border-slate-700';
         }
       }
-    }).mount('#app');
+    });
+
+    app.component('monster-icon', {
+      props: {
+        monster: { type: Object, required: true },
+        size: { type: Number, default: 48 }
+      },
+      computed: {
+        palette() {
+          const attr = (this.monster && this.monster.attribute) || '';
+          if (attr.includes('疫苗')) return { primary: '#38bdf8', secondary: '#0284c7', accent: '#bae6fd', glow: 'rgba(56,189,248,0.35)' };
+          if (attr.includes('資料')) return { primary: '#34d399', secondary: '#059669', accent: '#a7f3d0', glow: 'rgba(52,211,153,0.35)' };
+          if (attr.includes('病毒')) return { primary: '#fb7185', secondary: '#e11d48', accent: '#fecdd3', glow: 'rgba(251,113,133,0.35)' };
+          return { primary: '#fbbf24', secondary: '#d97706', accent: '#fde68a', glow: 'rgba(251,191,36,0.35)' };
+        },
+        pixels() {
+          const st = (this.monster && this.monster.stage) || '';
+          const idNum = parseInt((this.monster && this.monster.id) || '0', 10) || 0;
+          const variant = idNum % 3;
+
+          // 8x8 pixel matrices (1 = primary, 2 = secondary, 3 = accent)
+          if (st.includes('幼年期1')) {
+            return [
+              '00111100',
+              '01122110',
+              '11233211',
+              '11211211',
+              '11111111',
+              '01122110',
+              '00111100',
+              '00000000'
+            ];
+          }
+          if (st.includes('幼年期2')) {
+            return [
+              '01011010',
+              '01111110',
+              '11233211',
+              '11211211',
+              '11122111',
+              '01111110',
+              '00110110',
+              '00000000'
+            ];
+          }
+          if (st.includes('成長期')) {
+            if (variant === 0) {
+              return [
+                '01100110',
+                '01211210',
+                '01133110',
+                '01111110',
+                '11222211',
+                '01111110',
+                '01100110',
+                '11000011'
+              ];
+            }
+            return [
+              '00111100',
+              '01122110',
+              '11322311',
+              '01111110',
+              '01222210',
+              '01111110',
+              '01100110',
+              '01100110'
+            ];
+          }
+          if (st.includes('成熟期')) {
+            return [
+              '01011101',
+              '11222211',
+              '11311311',
+              '11222211',
+              '01122110',
+              '11111111',
+              '01100110',
+              '11100111'
+            ];
+          }
+          if (st.includes('完全體')) {
+            return [
+              '10111101',
+              '11233211',
+              '11222211',
+              '11133111',
+              '12122121',
+              '01111110',
+              '01122110',
+              '11100111'
+            ];
+          }
+          // 究極體 / 預設
+          return [
+            '10122101',
+            '11333311',
+            '01233210',
+            '11122111',
+            '12133121',
+            '01122110',
+            '11111111',
+            '11011011'
+          ];
+        },
+        rects() {
+          const list = [];
+          const p = this.palette;
+          this.pixels.forEach((row, y) => {
+            for (let x = 0; x < row.length; x++) {
+              const ch = row[x];
+              if (ch === '1') list.push({ x, y, fill: p.primary });
+              else if (ch === '2') list.push({ x, y, fill: p.secondary });
+              else if (ch === '3') list.push({ x, y, fill: p.accent });
+            }
+          });
+          return list;
+        }
+      },
+      template: `
+        <svg :width="size" :height="size" viewBox="0 0 8 8" shape-rendering="crispEdges" class="pixel-art select-none">
+          <rect v-for="(r, i) in rects" :key="i" :x="r.x" :y="r.y" width="1" height="1" :fill="r.fill" />
+        </svg>
+      `
+    });
+
+    app.mount('#app');
   </script>
 </body>
 </html>
