@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>デジモンペンデュラムCOLOR 7 TOHO BRAVES 育成攻略與圖鑑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-amber-500 selection:text-slate-950">
+  <div id="app" class="max-w-7xl mx-auto px-4 py-8">
+    <!-- 頂部標題區與總覽統計 -->
+    <header class="text-center mb-8 border-b border-amber-900/50 pb-6">
+      <div class="inline-block bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-bold px-3.5 py-1 rounded-full mb-3 shadow-lg shadow-amber-950/30">
+        DIGIMON PENDULUM COLOR 7 · TOHO BRAVES
+      </div>
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-wider bg-gradient-to-r from-amber-300 via-orange-200 to-rose-400 bg-clip-text text-transparent">
+        彩色超級怪獸對打機 第7彈 TOHO BRAVES
+      </h1>
+      <p class="text-slate-400 text-sm md:text-base mt-2">基本操作指南・東方勇者數碼圖鑑・進化路線攻略・育成規則速查</p>
+
+      <!-- 總覽數據列 -->
+      <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mt-6">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="text-xl md:text-2xl font-extrabold text-amber-400 font-mono">{{ monsters.length }}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">收錄數碼獸</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="text-xl md:text-2xl font-extrabold text-cyan-400 font-mono">{{ totalEvolutions }}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">進化路線</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="text-xl md:text-2xl font-extrabold text-rose-400 font-mono">Ver.7</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">TOHO BRAVES</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 四大主分頁導覽列 -->
+    <nav class="flex flex-wrap justify-center gap-2.5 md:gap-4 mb-8">
+      <button @click="currentTab = 'guide'" 
+        :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
+          currentTab === 'guide' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+        <span>📖</span> 1. 基本操作
+      </button>
+      <button @click="currentTab = 'wiki'" 
+        :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
+          currentTab === 'wiki' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+        <span>⛩️</span> 2. 數碼圖鑑
+      </button>
+      <button @click="currentTab = 'strategy'" 
+        :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
+          currentTab === 'strategy' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+        <span>🔀</span> 3. 進化攻略
+      </button>
+      <button @click="currentTab = 'rules'" 
+        :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
+          currentTab === 'rules' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+        <span>⚖️</span> 4. 育成規則
+      </button>
+    </nav>
+
+    <!-- 分頁 1：基本操作 -->
+    <div v-if="currentTab === 'guide'" class="space-y-6 max-w-4xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur">
+        <h2 class="text-2xl font-bold text-amber-300 mb-6 flex items-center gap-3 border-b border-slate-800 pb-4">
+          <span>🎮</span> 數碼獸育成與基本操作手冊
+        </h2>
+
+        <div class="space-y-6">
+          <div v-for="(section, idx) in opsSections" :key="idx" class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-5 md:p-6 transition hover:border-amber-500/40">
+            <h3 class="text-lg font-bold text-cyan-300 mb-3 flex items-center gap-2">
+              <span>{{ section.icon }}</span> {{ section.title }}
+            </h3>
+            <p v-if="section.content" class="text-slate-300 text-sm md:text-base leading-relaxed">{{ section.content }}</p>
+            
+            <div v-if="section.items" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              <div v-for="(item, iidx) in section.items" :key="iidx" class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
+                <span class="text-amber-400 font-bold text-sm block mb-1">▪ {{ item.label }}</span>
+                <span class="text-slate-300 text-xs md:text-sm leading-relaxed">{{ item.desc }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：數碼圖鑑 -->
+    <div v-if="currentTab === 'wiki'" class="space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 md:p-6 shadow-xl space-y-4 backdrop-blur">
+        <div class="flex flex-col md:flex-row gap-4">
+          <div class="flex-1 relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">🔍</span>
+            <input ref="searchInput" v-model="searchQuery" type="text" placeholder="搜尋中文名、日文名或編號（按 / 快捷聚焦）..." 
+              class="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">
+          </div>
+          <select v-model="selectedAttr" class="bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-amber-500 transition">
+            <option value="ALL">全部屬性 (Attribute)</option>
+            <option value="無屬性">無屬性</option>
+            <option value="疫苗種">疫苗種 (Va)</option>
+            <option value="資料種">資料種 (Da)</option>
+            <option value="病毒種">病毒種 (Vi)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+          <button v-for="stage in stages" :key="stage" @click="selectedStage = stage"
+            :class="['px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold transition shadow-sm', 
+              selectedStage === stage ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-1 ring-amber-300/50' : 'bg-slate-950 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+            {{ stage }}
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center mb-4 px-2 text-xs text-slate-400">
+        <div>顯示共 <span class="font-bold text-amber-400">{{ filteredList.length }}</span> 筆數碼獸資料</div>
+        <div>點擊卡片可檢視完整能力數值、照顧心與進化路線</div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div v-for="item in filteredList" :key="item.id + item.name" @click="activeMonster = item"
+          class="bg-slate-900/90 border border-slate-800 hover:border-amber-500/80 rounded-2xl p-4 flex flex-col items-center cursor-pointer transition transform hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-950/40 group">
+          <div class="w-full flex justify-between items-center mb-2">
+            <span class="text-[11px] text-slate-500 font-mono group-hover:text-amber-400 transition">#{{ item.id }}</span>
+            <span :class="['text-[10px] px-2 py-0.5 rounded font-bold', attrBadge(item.attribute)]">{{ item.attribute }}</span>
+          </div>
+          
+          <!-- 點陣圖顯示區（預設讀取 sprites/v7_{id}.png，無圖檔自動顯示階段圖示） -->
+          <div class="w-16 h-16 my-2 bg-slate-950 rounded-xl flex items-center justify-center border border-slate-800 group-hover:border-amber-500/40 transition overflow-hidden">
+            <img v-if="!item.imgFailed" :src="'sprites/v7_' + item.id + '.png'" :alt="item.name"
+              @error="item.imgFailed = true"
+              class="w-12 h-12 object-contain pixel-art group-hover:scale-110 transition duration-300">
+            <span v-else class="text-2xl group-hover:scale-110 transition duration-300">{{ getStageIcon(item.stage) }}</span>
+          </div>
+          
+          <div class="text-sm font-bold text-center line-clamp-1 mt-1 text-slate-200 group-hover:text-white">{{ item.name }}</div>
+          <div class="text-[11px] text-slate-500 font-mono text-center line-clamp-1 mb-2">{{ item.jpName }}</div>
+          
+          <div class="mt-auto w-full pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-slate-950 text-slate-400 border border-slate-800">{{ item.stage }}</span>
+            <span class="text-rose-400 font-semibold">❤️ {{ item.careHearts }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 3：進化攻略（進化計數速查 + 雙向路線查詢） -->
+    <div v-if="currentTab === 'strategy'" class="space-y-6 max-w-5xl mx-auto">
+      <!-- 進化計數速查卡（參考 dm-strategy.pages.dev/penc） -->
+      <div class="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-5 md:p-6 shadow-xl">
+        <h3 class="text-base md:text-lg font-bold text-amber-300 mb-3 flex items-center gap-2">
+          <span>⚡</span> Pendulum COLOR 進化計數速查
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+            <div class="font-bold text-rose-400 mb-1">❤️ 基本照顧心（容錯心）</div>
+            <p class="text-slate-300 leading-relaxed">每隻角色進階自帶容錯心，失誤 1 次扣 1 顆；維持門檻即達優秀線（不可補回，進化重置）。</p>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+            <div class="font-bold text-amber-400 mb-1">💪 努力心（Effort Hearts）</div>
+            <p class="text-slate-300 leading-relaxed">每訓練 4 次填滿 1 顆（共 4 顆），不論搖擺成敗皆計；進化時清空。</p>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+            <div class="font-bold text-cyan-400 mb-1">🔗 單機 Backup 聯展</div>
+            <p class="text-slate-300 leading-relaxed">把第一隻存進備用槽再養第二隻，在選單選 <code class="text-cyan-300">Jogress → Backup</code> 即可單機合體。</p>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+            <div class="font-bold text-emerald-400 mb-1">⚔️ 戰鬥場次與勝率</div>
+            <p class="text-slate-300 leading-relaxed">高階進化須留意本階戰鬥次數與勝率門檻；睡眠計時照走，僅冷凍／備用槽暫停。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur">
+        <h2 class="text-2xl font-bold text-cyan-300 mb-2 flex items-center gap-3">
+          <span>🔀</span> 進化路線與條件攻略查詢
+        </h2>
+        <p class="text-slate-400 text-sm mb-6">點選左側 TOHO BRAVES 數碼獸，就近檢視它的「進化來源」與「可進化目標條件」。</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="md:col-span-1 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 max-h-[600px] overflow-y-auto space-y-2">
+            <input v-model="strategySearch" type="text" placeholder="篩選第7彈角色..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 mb-2 focus:outline-none focus:border-amber-500">
+            <button v-for="m in strategyMonsters" :key="m.id + m.name" @click="selectedStrategyMonster = m"
+              :class="['w-full text-left px-3 py-2.5 rounded-xl text-xs transition flex items-center justify-between',
+                selectedStrategyMonster && selectedStrategyMonster.id === m.id ? 'bg-amber-500/20 border border-amber-500 text-amber-200 font-bold' : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800 border border-transparent']">
+              <span class="truncate">{{ getStageIcon(m.stage) }} {{ m.name }} <span class="text-slate-500 font-normal">({{ m.jpName }})</span></span>
+              <span class="text-[10px] text-slate-500 font-mono ml-2">#{{ m.id }}</span>
+            </button>
+          </div>
+
+          <div class="md:col-span-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 md:p-6 space-y-6">
+            <div v-if="selectedStrategyMonster">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                  <span class="text-xs font-mono text-amber-400">#{{ selectedStrategyMonster.id }} ・ {{ selectedStrategyMonster.stage }} ・ {{ selectedStrategyMonster.attribute }} ・ ❤️ {{ selectedStrategyMonster.careHearts }}</span>
+                  <h3 class="text-2xl font-bold text-white mt-0.5">{{ selectedStrategyMonster.name }} <span class="text-sm text-slate-400 font-mono">({{ selectedStrategyMonster.jpName }})</span></h3>
+                </div>
+                <button @click="activeMonster = selectedStrategyMonster" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                  完整育成參數
+                </button>
+              </div>
+
+              <!-- 進化來源 -->
+              <div class="mt-5">
+                <h4 class="text-sm font-bold text-amber-400 mb-3">⬅️ 進化來源（前置型態）</h4>
+                <div v-if="getPreEvolutions(selectedStrategyMonster.name).length === 0" class="text-xs text-slate-500 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800/70">
+                  無前置進化來源（初始幼年期或合體／特殊條件解鎖）
+                </div>
+                <div v-else class="flex flex-wrap gap-2">
+                  <span v-for="pre in getPreEvolutions(selectedStrategyMonster.name)" :key="pre"
+                    class="text-xs bg-amber-950/40 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl font-medium">
+                    {{ pre }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- 可進化目標與條件 -->
+              <div class="mt-6">
+                <h4 class="text-sm font-bold text-cyan-400 mb-3">➡️ 可進化目標與養成條件（共 {{ selectedStrategyMonster.evolutions.length }} 條路線）</h4>
+                <div v-if="selectedStrategyMonster.evolutions.length === 0" class="text-xs text-slate-500 bg-slate-900/60 p-4 rounded-xl border border-slate-800/70 text-center">
+                  此型態為究極體或目前無後續進化分支
+                </div>
+                <div v-else class="space-y-3">
+                  <div v-for="(evo, idx) in selectedStrategyMonster.evolutions" :key="idx" class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                    <div class="font-bold text-sm text-amber-300 mb-2">路線 {{ idx + 1 }}：進化為 <span class="text-cyan-300">{{ evo.target }}</span></div>
+                    <div v-if="Object.keys(evo.conditions).length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                      <div v-for="(v, k) in evo.conditions" :key="k" class="bg-slate-950 border border-slate-800/80 rounded-lg p-2">
+                        <span class="text-slate-400 block">{{ k }}</span>
+                        <span class="text-slate-100 font-semibold font-mono">{{ v }}</span>
+                      </div>
+                    </div>
+                    <div v-else class="text-xs text-slate-500">無額外數值條件（依合體或特殊規則觸發）</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 4：育成規則與重點提醒 -->
+    <div v-if="currentTab === 'rules'" class="space-y-6 max-w-4xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur space-y-6">
+        <h2 class="text-2xl font-bold text-rose-300 border-b border-slate-800 pb-4 flex items-center gap-3">
+          <span>⚖️</span> Pendulum COLOR 育成規則與差異重點
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-base font-bold text-amber-300 mb-2">❤️ 照顧心與照顧失誤</h3>
+            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+              每隻數碼獸皆有「基本照顧心（1～5顆）」，代表容錯上限。飢餓與力量同時耗盡未處理時，即使只響一次呼叫也可能計為兩次照顧失誤。
+            </p>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-base font-bold text-cyan-300 mb-2">💪 努力愛心累積方式</h3>
+            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+              訓練是增加努力計量表的唯一途徑，每進行 4 次訓練增加 1 顆努力愛心（不論搖擺成功或失敗皆會計入），進化後努力愛心會歸零重新計算。
+            </p>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-base font-bold text-rose-300 mb-2">⚖️ 體重上限與大便生病</h3>
+            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+              吃肉或蛋白質會增加體重，訓練與戰鬥可減輕體重。體重胖到 <span class="text-rose-400 font-bold">99G</span> 或累積 <span class="text-rose-400 font-bold">8 坨大便</span> 就會生病；太多次生病或持續生病達 6 小時會導致死亡。
+            </p>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-base font-bold text-emerald-300 mb-2">🧊 冷凍、備份與單機合體</h3>
+            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+              冷凍與備份期間會暫停老化、心情與進化倒數；當目前培育角色與備份槽角色皆滿足條件且 DP 全滿時，可透過 <code class="text-emerald-300">Jogress → Backup</code> 進行單機合體進化。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 詳細資料與進化條件彈窗 (Modal) -->
+    <div v-if="activeMonster" @click.self="activeMonster = null"
+      class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+      <div class="bg-slate-900 border border-amber-500/50 rounded-3xl max-w-2xl w-full p-6 md:p-8 relative shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+        <button @click="activeMonster = null" class="absolute top-5 right-5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 w-9 h-9 rounded-full flex items-center justify-center transition">&times;</button>
+        
+        <div class="flex items-center gap-4 border-b border-slate-800 pb-5">
+          <div class="w-20 h-20 bg-slate-950 rounded-2xl flex items-center justify-center border border-slate-700/80 shadow-inner flex-shrink-0 overflow-hidden">
+            <img v-if="!activeMonster.imgFailed" :src="'sprites/v7_' + activeMonster.id + '.png'" :alt="activeMonster.name"
+              @error="activeMonster.imgFailed = true"
+              class="w-16 h-16 object-contain pixel-art">
+            <span v-else class="text-4xl">{{ getStageIcon(activeMonster.stage) }}</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-amber-400 font-mono">No. {{ activeMonster.id }}</span>
+              <span :class="['text-[10px] px-2.5 py-0.5 rounded font-bold', attrBadge(activeMonster.attribute)]">{{ activeMonster.attribute }}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-500/30">❤️ {{ activeMonster.careHearts }}</span>
+            </div>
+            <h2 class="text-2xl font-bold mt-1 text-white">{{ activeMonster.name }}</h2>
+            <div class="text-xs text-slate-400 font-mono mt-0.5">{{ activeMonster.jpName }} ・ {{ activeMonster.stage }}</div>
+          </div>
+        </div>
+
+        <!-- 完整育成參數網格 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-5 text-center">
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+            <div class="text-[11px] text-slate-400 mb-0.5">DP 值</div>
+            <div class="text-base font-bold text-amber-400 font-mono">{{ activeMonster.dp }}</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+            <div class="text-[11px] text-slate-400 mb-0.5">最低體重</div>
+            <div class="text-base font-bold text-cyan-400 font-mono">{{ activeMonster.weight }}G</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+            <div class="text-[11px] text-slate-400 mb-0.5">基礎強度</div>
+            <div class="text-base font-bold text-rose-400 font-mono">{{ activeMonster.power }}</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+            <div class="text-[11px] text-slate-400 mb-0.5">入睡時間</div>
+            <div class="text-base font-bold text-indigo-300 font-mono">{{ activeMonster.sleepTime }}</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+            <div class="text-[11px] text-slate-400 mb-0.5">飢餓/力量倒數</div>
+            <div class="text-sm font-bold text-slate-200 font-mono">{{ activeMonster.hungerCd }} 分</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+            <div class="text-[11px] text-slate-400 mb-0.5">大便倒數</div>
+            <div class="text-sm font-bold text-slate-200 font-mono">{{ activeMonster.poopCd }} 分</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl col-span-2">
+            <div class="text-[11px] text-slate-400 mb-0.5">合體 (Jogress)</div>
+            <div class="text-sm font-bold text-emerald-300 font-mono">{{ activeMonster.jogress }}</div>
+          </div>
+        </div>
+
+        <!-- 進化路線與條件列表 -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+              <span>⚡ 可進化目標與養成條件</span>
+            </h3>
+            <span class="text-xs text-slate-500">共 {{ activeMonster.evolutions.length }} 種進化分支</span>
+          </div>
+
+          <div v-if="activeMonster.evolutions.length === 0" class="bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center text-slate-500 text-sm">
+            此階段為究極體或尚無衍生進化資料
+          </div>
+
+          <div v-for="(evo, index) in activeMonster.evolutions" :key="index" 
+            class="bg-slate-950/80 border border-slate-800/80 hover:border-amber-500/40 rounded-xl p-4 transition space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800/60 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-950 border border-amber-500/40 text-amber-300 flex items-center justify-center text-xs font-bold font-mono">{{ index + 1 }}</span>
+                <span class="font-bold text-base text-cyan-300">➡️ {{ evo.target }}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div v-for="(val, key) in evo.conditions" :key="key" class="bg-slate-900 border border-slate-800 p-2 rounded-lg">
+                <span class="text-slate-400 block mb-0.5">{{ key }}</span>
+                <span class="text-slate-200 font-semibold font-mono">{{ val }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        const rawMonsters = [{"id": "0", "name": "燈燈獸", "jpName": "トモリモン", "stage": "幼年期1", "attribute": "無屬性", "dp": "0", "weight": "5", "power": "0", "hungerCd": "3", "poopCd": "3", "jogress": "不行", "sleepTime": "沒有", "careHearts": "1顆", "evolutions": [{"target": "鬼火獸", "conditions": {"時間": "10分鐘"}}]}, {"id": "1", "name": "鬼火獸", "jpName": "オニビモン", "stage": "幼年期2", "attribute": "無屬性", "dp": "50", "weight": "8", "power": "0", "hungerCd": "30", "poopCd": "60", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "2顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "努力": "3+", "時間": "12小時"}}, {"target": "埴輪獸", "conditions": {"照顧": "1+", "努力": "0-2", "時間": "12小時"}}, {"target": "？", "conditions": {"照顧": "0", "努力": "2+", "時間": "12小時"}}, {"target": "妖狐獸", "conditions": {"照顧": "0", "努力": "0-1", "時間": "12小時"}}]}, {"id": "2", "name": "?", "jpName": "ワンコモン", "stage": "成長期", "attribute": "疫苗種", "dp": "50", "weight": "12", "power": "25", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "2顆", "evolutions": [{"target": "石獅獸", "conditions": {"照顧": "1+", "努力": "3+", "時間": "24小時"}}, {"target": "武士獸", "conditions": {"照顧": "1+", "努力": "0-2", "時間": "24小時"}}, {"target": "木芥獸", "conditions": {"照顧": "0", "努力": "2+", "時間": "24小時"}}, {"target": "?", "conditions": {"照顧": "0", "努力": "0-1", "時間": "24小時"}}]}, {"id": "3", "name": "埴輪獸", "jpName": "ハニモン", "stage": "成長期", "attribute": "資料種", "dp": "50", "weight": "12", "power": "20", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "3顆", "evolutions": [{"target": "木芥獸", "conditions": {"照顧": "1+", "努力": "2+", "時間": "24小時"}}, {"target": "庫加獸", "conditions": {"照顧": "1+", "努力": "0-1", "時間": "24小時"}}, {"target": "?", "conditions": {"照顧": "0", "努力": "4", "時間": "24小時"}}, {"target": "貝殼獸", "conditions": {"照顧": "0", "努力": "0-3", "時間": "24小時"}}]}, {"id": "4", "name": "？", "jpName": "ガサモン", "stage": "成長期", "attribute": "病毒種", "dp": "50", "weight": "10", "power": "15", "hungerCd": "40", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "2顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "努力": "3+", "時間": "24小時"}}, {"target": "貝殼獸", "conditions": {"照顧": "1+", "努力": "0-2", "時間": "24小時"}}, {"target": "武士獸", "conditions": {"照顧": "0", "努力": "1+", "時間": "24小時"}}, {"target": "銳啄獸", "conditions": {"照顧": "0", "努力": "0", "時間": "24小時"}}]}, {"id": "5", "name": "妖狐獸", "jpName": "レナモン", "stage": "成熟期", "attribute": "資料種", "dp": "50", "weight": "10", "power": "10", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上8點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "努力": "4", "時間": "24小時"}}, {"target": "銳啄獸", "conditions": {"照顧": "1+", "努力": "0-3", "時間": "24小時"}}, {"target": "石獅獸", "conditions": {"照顧": "0", "努力": "3+", "時間": "24小時"}}, {"target": "庫加獸", "conditions": {"照顧": "0", "努力": "0-2", "時間": "24小時"}}]}, {"id": "6", "name": "石獅獸", "jpName": "シーサモン", "stage": "成熟期", "attribute": "疫苗種", "dp": "50", "weight": "15", "power": "44", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "機偶獸", "conditions": {}}]}, {"id": "7", "name": "銳啄獸", "jpName": "ペックモン", "stage": "成熟期", "attribute": "疫苗種", "dp": "50", "weight": "12", "power": "32", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "八咫鴉獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "烏鴉天狗獸", "conditions": {}}]}, {"id": "8", "name": "木芥獸", "jpName": "コケシモン", "stage": "成熟期", "attribute": "資料種", "dp": "50", "weight": "18", "power": "50", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "機偶獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "海蛞蝓獸", "conditions": {}}, {"target": "朧魂獸", "conditions": {}}]}, {"id": "9", "name": "貝殼獸", "jpName": "シェルモン", "stage": "成熟期", "attribute": "資料種", "dp": "50", "weight": "15", "power": "40", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "海蛞蝓獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "八咫鴉獸", "conditions": {}}, {"target": "機偶獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "10", "name": "武士獸", "jpName": "ムシャモン", "stage": "成熟期", "attribute": "病毒種", "dp": "50", "weight": "20", "power": "36", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "4顆", "evolutions": [{"target": "朧魂獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "烏鴉天狗獸", "conditions": {}}, {"target": "機偶獸", "conditions": {}}]}, {"id": "11", "name": "庫加獸", "jpName": "フーガモン", "stage": "成熟期", "attribute": "病毒種", "dp": "50", "weight": "20", "power": "48", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "烏鴉天狗獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "朧魂獸", "conditions": {}}, {"target": "海蛞蝓獸", "conditions": {}}]}, {"id": "12", "name": "?", "jpName": "マネキモン", "stage": "成熟期", "attribute": "疫苗種", "dp": "50", "weight": "20", "power": "55", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "八咫鴉獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "13", "name": "?", "jpName": "？", "stage": "成熟期", "attribute": "病毒種", "dp": "50", "weight": "18", "power": "60", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上9點", "careHearts": "3顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "32小時"}}, {"target": "?", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "14", "name": "?", "jpName": "シシマモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "25", "power": "100", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "3顆", "evolutions": [{"target": "天照獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "天照獸", "conditions": {}}, {"target": "阿瑪比埃獸", "conditions": {}}, {"target": "斬伐獸", "conditions": {}}]}, {"id": "15", "name": "八咫鴉獸", "jpName": "ヤタガラモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "22", "power": "84", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "鴉神獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "輝夜獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "16", "name": "機偶獸", "jpName": "カラクルモン", "stage": "完全體", "attribute": "資料種", "dp": "60", "weight": "28", "power": "110", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "龍宮獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "鴉神獸", "conditions": {}}, {"target": "龍宮獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "17", "name": "海蛞蝓獸", "jpName": "マリンブルモン", "stage": "完全體", "attribute": "資料種", "dp": "60", "weight": "25", "power": "92", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "3顆", "evolutions": [{"target": "龍宮獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "天照獸", "conditions": {}}, {"target": "輝夜獸", "conditions": {}}, {"target": "?", "conditions": {}}]}, {"id": "18", "name": "朧魂獸", "jpName": "オボロモン", "stage": "完全體", "attribute": "病毒種", "dp": "60", "weight": "20", "power": "88", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "3顆", "evolutions": [{"target": "斬伐獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "?", "conditions": {}}, {"target": "天照獸", "conditions": {}}]}, {"id": "19", "name": "烏鴉天狗獸", "jpName": "カラテンモン", "stage": "完全體", "attribute": "病毒種", "dp": "60", "weight": "20", "power": "80", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "斬伐獸", "conditions": {}}, {"target": "鴉神獸", "conditions": {}}]}, {"id": "20", "name": "?", "jpName": "ダルマモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "28", "power": "96", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "阿瑪比埃獸", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "天照獸", "conditions": {}}, {"target": "天照獸", "conditions": {}}]}, {"id": "21", "name": "?", "jpName": "？", "stage": "完全體", "attribute": "病毒種", "dp": "60", "weight": "25", "power": "105", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上10點", "careHearts": "4顆", "evolutions": [{"target": "?", "conditions": {"照顧": "1+", "戰鬥": "15+", "勝率": "80+", "時間": "40小時"}}, {"target": "阿瑪比埃獸", "conditions": {}}, {"target": "龍宮獸", "conditions": {}}]}, {"id": "22", "name": "天照獸", "jpName": "アマテラスモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "35", "power": "170", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "23", "name": "鴉神獸", "jpName": "レイヴモン", "stage": "完全體", "attribute": "疫苗種", "dp": "60", "weight": "28", "power": "155", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "爆裂型態", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "24", "name": "輝夜獸", "jpName": "カグヤモン", "stage": "究極體", "attribute": "資料種", "dp": "60", "weight": "35", "power": "160", "hungerCd": "50", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "25", "name": "龍宮獸", "jpName": "リュウグウモン", "stage": "究極體", "attribute": "資料種", "dp": "60", "weight": "30", "power": "180", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "26", "name": "斬伐獸", "jpName": "ザンバモン", "stage": "究極體", "attribute": "病毒種", "dp": "60", "weight": "35", "power": "140", "hungerCd": "60", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}]}, {"id": "27", "name": "?", "jpName": "テングモン", "stage": "究極體", "attribute": "病毒種", "dp": "60", "weight": "32", "power": "165", "hungerCd": "60", "poopCd": "120", "jogress": "可以", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}, {"target": "閻魔獸", "conditions": {}}]}, {"id": "28", "name": "阿瑪比埃獸", "jpName": "アリエモン", "stage": "究極體", "attribute": "資料種", "dp": "60", "weight": "30", "power": "145", "hungerCd": "50", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}]}, {"id": "29", "name": "?", "jpName": "？", "stage": "究極體", "attribute": "病毒種", "dp": "60", "weight": "28", "power": "150", "hungerCd": "60", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": [{"target": "閻魔獸", "conditions": {}}]}, {"id": "30", "name": "閻魔獸", "jpName": "エンマモン", "stage": "究極體", "attribute": "病毒種", "dp": "70", "weight": "38", "power": "205", "hungerCd": "70", "poopCd": "120", "jogress": "不行", "sleepTime": "晚上11點", "careHearts": "4顆", "evolutions": []}].map(m => ({ ...m, imgFailed: false }));
+        return {
+          currentTab: 'guide',
+          searchQuery: '',
+          strategySearch: '',
+          selectedStage: '全部世代',
+          selectedAttr: 'ALL',
+          activeMonster: null,
+          selectedStrategyMonster: rawMonsters[0] || null,
+          stages: ['全部世代', '幼年期1', '幼年期2', '成長期', '成熟期', '完全體', '究極體'],
+          opsSections: [{"title": "💡 前言與介面說明", "icon": "🎮", "content": "彩色超級數碼獸打機在螢幕上方和下方都有幾個圖示。這些圖示會帶出不同的選單，這些選單對於培養數碼獸非常重要。"}, {"title": "📊 數據統計 [STATUS]", "icon": "📈", "items": [{"label": "年齡", "desc": "紀錄你的數碼獸存活了多少天。"}, {"label": "體重", "desc": "數碼獸的體重，以G為單位。吃東西會增加重量，而訓練和戰鬥則會減輕重量。如果胖到 99G，數碼獸就會生病。"}, {"label": "飢餓", "desc": "隨著時間流逝，愛心圖案會慢慢變空。給數碼獸吃肉可以把飢餓愛心填滿。"}, {"label": "力量", "desc": "餵食蛋白質或訓練來重新補充力量愛心，保持四顆愛心全滿可以額外增加強度。"}]}, {"title": "📸 相簿 [ALBUM] 與隱藏數據", "icon": "📖", "items": [{"label": "相簿功能", "desc": "解鎖並查看曾培育過的數碼獸圖鑑與紀錄。"}, {"label": "屬性優勢", "desc": "擁有屬性優勢會在對戰中為你的命中率增加 5 個百分點。"}, {"label": "睡眠體力", "desc": "關燈睡眠 8 小時，可以恢復全部體力。睡眠中受戰敗影響會增加受傷機率。"}]}, {"title": "⚡ 訓練系統 [TRAIN]", "icon": "💪", "items": [{"label": "力量與努力", "desc": "訓練是為力量計量表增加愛心的主要方式，也是為努力計量表增加愛心的唯一方式。每進行四次訓練就會增加一個努力愛心（共 4 顆）。"}, {"label": "體重與受傷", "desc": "訓練會減輕體重並獲得力量愛心。如果當前受傷率高於 10%，訓練也會將其降低。"}, {"label": "基本照顧心", "desc": "每隻角色進階時自帶基本照顧心（容錯心），失誤 1 次扣 1 顆；維持門檻即達優秀線條件（不可補回，進化重置）。"}]}, {"title": "⚔️ 對戰與合體 [BATTLE / JOGRESS]", "icon": "⚔️", "items": [{"label": "對戰模式", "desc": "支援與另一台彩色超代對戰、或與另一台彩色元祖對戰。"}, {"label": "單機 Backup 聯展", "desc": "可把第一隻存進備用槽再養第二隻，在選單選 Jogress → Backup 單機合體（需 DP 全滿，合體後備用槽清空）。"}]}, {"title": "💩 大便與生病機制", "icon": "🏥", "items": [{"label": "清理大便", "desc": "不要積累 8 坨大便，否則數碼獸就會生病。"}, {"label": "生病處理", "desc": "大便和生病本身不算照顧失誤，但太多次生病會導致數碼獸死亡。"}]}, {"title": "❄️ 冷凍與備份 [COLD / BACKUP]", "icon": "🧊", "items": [{"label": "冷凍模式", "desc": "數碼獸在冷凍期間不會老化、進化、失去心情或發出叫聲，直到解凍為止。"}, {"label": "備份機制", "desc": "可將目前的數碼獸存入備份並交換另一隻；備份中的數碼獸不會老化或進化。"}]}, {"title": "🔔 呼叫與照顧失誤 [CALL]", "icon": "🔔", "items": [{"label": "呼叫原因", "desc": "肚子餓、力量耗盡或需要睡眠時會發出呼叫。飢餓/力量燈會在 10 分鐘後熄滅，睡眠燈在 1 小時後熄滅。"}, {"label": "照顧失誤", "desc": "如果飢餓值和力量值同時耗盡且未補充，即使只接到一個呼叫也會造成兩次照顧失誤。"}]}, {"title": "🛠️ 設定與復活機制", "icon": "🛠️", "items": [{"label": "設定選單", "desc": "在主畫面沒有選取任何圖示時，按住 C 鍵兩秒鐘即可進入設定選單。"}, {"label": "死亡復活", "desc": "當數碼獸死亡呼叫的 30 秒內，快速搖機 50 次以上，就有機會可以復活！"}]}],
+          monsters: rawMonsters
+        }
+      },
+      mounted() {
+        window.addEventListener('keydown', this.handleShortcut);
+      },
+      beforeUnmount() {
+        window.removeEventListener('keydown', this.handleShortcut);
+      },
+      computed: {
+        totalEvolutions() {
+          return this.monsters.reduce((sum, m) => sum + (m.evolutions ? m.evolutions.length : 0), 0);
+        },
+        filteredList() {
+          return this.monsters.filter(m => {
+            const matchStage = this.selectedStage === '全部世代' || m.stage.includes(this.selectedStage);
+            const matchAttr = this.selectedAttr === 'ALL' || m.attribute.includes(this.selectedAttr);
+            const query = this.searchQuery.toLowerCase();
+            const matchName = m.name.toLowerCase().includes(query) || 
+                              m.jpName.toLowerCase().includes(query) || 
+                              m.id.toLowerCase().includes(query);
+            return matchStage && matchAttr && matchName;
+          });
+        },
+        strategyMonsters() {
+          const q = this.strategySearch.trim().toLowerCase();
+          if (!q) return this.monsters;
+          return this.monsters.filter(m =>
+            m.name.toLowerCase().includes(q) ||
+            m.jpName.toLowerCase().includes(q) ||
+            m.id.toLowerCase().includes(q)
+          );
+        }
+      },
+      methods: {
+        handleShortcut(e) {
+          if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+            e.preventDefault();
+            this.currentTab = 'wiki';
+            this.$nextTick(() => {
+              if (this.$refs.searchInput) this.$refs.searchInput.focus();
+            });
+          }
+        },
+        getPreEvolutions(targetName) {
+          if (!targetName || targetName === '?' || targetName === '？') return [];
+          const cleanTarget = targetName.replace(/\s+/g, ' ').trim();
+          const sources = new Set();
+          this.monsters.forEach(m => {
+            (m.evolutions || []).forEach(evo => {
+              const cleanEvoTarget = (evo.target || '').replace(/\s+/g, ' ').trim();
+              if (cleanEvoTarget === cleanTarget) {
+                sources.add(`${m.name} (${m.stage})`);
+              }
+            });
+          });
+          return Array.from(sources);
+        },
+        getStageIcon(stage) {
+          if (!stage) return '⛩️';
+          if (stage.includes('幼年期1')) return '🥚';
+          if (stage.includes('幼年期2')) return '🐣';
+          if (stage.includes('成長期')) return '🐾';
+          if (stage.includes('成熟期')) return '🦊';
+          if (stage.includes('完全體')) return '👺';
+          if (stage.includes('究極體')) return '👑';
+          return '⛩️';
+        },
+        attrBadge(attr) {
+          if (attr.includes('疫苗')) return 'bg-blue-950 text-blue-300 border border-blue-500/40';
+          if (attr.includes('資料')) return 'bg-emerald-950 text-emerald-300 border border-emerald-500/40';
+          if (attr.includes('病毒')) return 'bg-rose-950 text-rose-300 border border-rose-500/40';
+          return 'bg-slate-800 text-slate-300 border border-slate-700';
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
