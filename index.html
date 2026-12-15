@@ -11,9 +11,80 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
+
+    /* Cyberpunk 2077 Tech Frame & HUD Styling */
+    .cp-cut {
+      clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
+    }
+    .cp-cut-sm {
+      clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+    }
+    .cp-panel {
+      position: relative;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 13, 24, 0.96) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.12), 0 12px 32px -8px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(34, 211, 238, 0.04);
+      clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px);
+    }
+    .cp-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, #facc15 12px, transparent 12px) 0 0 / 100% 2px no-repeat,
+        linear-gradient(90deg, transparent calc(100% - 12px), #22d3ee calc(100% - 12px)) 0 100% / 100% 2px no-repeat,
+        repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.03) 0px, rgba(34, 211, 238, 0.03) 1px, transparent 1px, transparent 4px);
+      z-index: 1;
+    }
+    .cp-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(7, 11, 20, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cp-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #facc15 50%, transparent 50%);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .cp-card:hover {
+      transform: translateY(-3px);
+      border-color: #facc15;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.22), 0 0 24px rgba(34, 211, 238, 0.14);
+    }
+    .cp-btn-active {
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 55%, #06b6d4 160%);
+      color: #090d16;
+      border-color: #fef08a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+      clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+    }
+    .cp-btn-idle {
+      background: rgba(9, 13, 24, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+    }
+    .cp-btn-idle:hover {
+      border-color: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+    }
+    .cp-grid-bg {
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-amber-500 selection:text-slate-950">
+<body class="bg-slate-950 cp-grid-bg text-slate-100 min-h-screen font-sans selection:bg-yellow-400 selection:text-slate-950">
   <div id="app" class="max-w-7xl mx-auto px-4 py-8">
     <!-- 頂部標題區與版本總覽 -->
     <header class="text-center mb-8 border-b border-amber-900/50 pb-6">
@@ -45,7 +116,7 @@
     </header>
 
     <!-- 版本切換器（V0 ~ V7 正式版 + V8 ~ V12 未來預留） -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 md:p-5 mb-6 shadow-xl backdrop-blur">
+    <section class="cp-panel p-4 md:p-5 mb-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 px-1">
         <div class="text-xs font-bold text-amber-300 flex items-center gap-2">
           <span>📟</span> 選擇對打機版本（已收錄 V0～V7，並預設 V8～V12 擴充槽位）
@@ -90,29 +161,29 @@
     <nav class="flex flex-wrap justify-center gap-2.5 md:gap-4 mb-8">
       <button @click="currentTab = 'guide'" 
         :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
-          currentTab === 'guide' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+          currentTab === 'guide' ? 'cp-btn-active font-extrabold' : 'cp-btn-idle text-slate-300 hover:text-cyan-300']">
         <span>📖</span> 1. 基本操作
       </button>
       <button @click="currentTab = 'wiki'" 
         :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
-          currentTab === 'wiki' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+          currentTab === 'wiki' ? 'cp-btn-active font-extrabold' : 'cp-btn-idle text-slate-300 hover:text-cyan-300']">
         <span>⛩️</span> 2. 數碼圖鑑
       </button>
       <button @click="currentTab = 'strategy'" 
         :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
-          currentTab === 'strategy' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+          currentTab === 'strategy' ? 'cp-btn-active font-extrabold' : 'cp-btn-idle text-slate-300 hover:text-cyan-300']">
         <span>🔀</span> 3. 進化攻略
       </button>
       <button @click="currentTab = 'rules'" 
         :class="['px-4 md:px-6 py-3 rounded-2xl font-bold text-xs md:text-sm transition shadow-lg flex items-center gap-2', 
-          currentTab === 'rules' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-2 ring-amber-300/60' : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+          currentTab === 'rules' ? 'cp-btn-active font-extrabold' : 'cp-btn-idle text-slate-300 hover:text-cyan-300']">
         <span>⚖️</span> 4. 育成規則
       </button>
     </nav>
 
     <!-- 分頁 1：基本操作 -->
     <div v-if="currentTab === 'guide'" class="space-y-6 max-w-4xl mx-auto">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur">
+      <div class="cp-panel p-6 md:p-8">
         <h2 class="text-2xl font-bold text-amber-300 mb-6 flex items-center gap-3 border-b border-slate-800 pb-4">
           <span>🎮</span> 數碼獸育成與基本操作手冊
         </h2>
@@ -153,7 +224,7 @@
       </div>
 
       <template v-else>
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 md:p-6 shadow-xl space-y-4 backdrop-blur">
+        <div class="cp-panel p-4 md:p-6 space-y-4">
           <div class="flex flex-col md:flex-row gap-4">
             <div class="flex-1 relative">
               <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">🔍</span>
@@ -173,7 +244,7 @@
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
             <button v-for="stage in stages" :key="stage" @click="selectedStage = stage"
               :class="['px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold transition shadow-sm', 
-                selectedStage === stage ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-amber-900/40 ring-1 ring-amber-300/50' : 'bg-slate-950 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800']">
+                selectedStage === stage ? 'cp-btn-active font-extrabold' : 'cp-btn-idle text-slate-300 hover:text-yellow-300']">
               {{ stage }}
             </button>
           </div>
@@ -186,7 +257,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           <div v-for="item in filteredList" :key="currentVersion + '_' + item.id + '_' + item.name" @click="activeMonster = item"
-            class="bg-slate-900/90 border border-slate-800 hover:border-amber-500/80 rounded-2xl p-4 flex flex-col items-center cursor-pointer transition transform hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-950/40 group">
+            class="cp-card p-4 flex flex-col items-center cursor-pointer group">
             <div class="w-full flex justify-between items-center mb-2">
               <span class="text-[11px] text-slate-500 font-mono group-hover:text-amber-400 transition">#{{ item.id }}</span>
               <span :class="['text-[10px] px-2 py-0.5 rounded font-bold', attrBadge(item.attribute)]">{{ item.attribute }}</span>
@@ -246,7 +317,7 @@
         <button @click="selectVersion('V7')" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">切回 Ver.7</button>
       </div>
 
-      <div v-else class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur">
+      <div v-else class="cp-panel p-6 md:p-8">
         <h2 class="text-2xl font-bold text-cyan-300 mb-2 flex items-center gap-3">
           <span>🔀</span> {{ currentVersionObj.label }} 進化路線與條件查詢
         </h2>
@@ -354,7 +425,7 @@
     <!-- 詳細資料與進化條件彈窗 (Modal) -->
     <div v-if="activeMonster" @click.self="activeMonster = null"
       class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
-      <div class="bg-slate-900 border border-amber-500/50 rounded-3xl max-w-2xl w-full p-6 md:p-8 relative shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="cp-panel max-w-2xl w-full p-6 md:p-8 relative my-8 max-h-[90vh] overflow-y-auto">
         <button @click="activeMonster = null" class="absolute top-5 right-5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 w-9 h-9 rounded-full flex items-center justify-center transition">&times;</button>
         
         <div class="flex items-center gap-4 border-b border-slate-800 pb-5">
