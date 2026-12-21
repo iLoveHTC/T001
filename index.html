@@ -585,7 +585,7 @@
                 </div>
                 <div>
                   <span class="font-bold text-base text-cyan-300 cursor-pointer hover:text-yellow-300 transition"
-                    @click="if (findMonsterByName(evo.target)) activeMonster = findMonsterByName(evo.target)">➡️ {{ evo.target }}</span>
+                    @click="findMonsterByName(evo.target) && (activeMonster = findMonsterByName(evo.target))">➡️ {{ evo.target }}</span>
                   <div v-if="findMonsterByName(evo.target)" class="text-[10px] text-slate-400 font-mono">
                     #{{ findMonsterByName(evo.target).id }} · {{ findMonsterByName(evo.target).stage }} · {{ findMonsterByName(evo.target).attribute }}
                   </div>
