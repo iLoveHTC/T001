@@ -391,21 +391,53 @@
             <input v-model="strategySearch" type="text" :placeholder="'篩選 ' + currentVersion + ' 角色...'"
               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 mb-2 focus:outline-none focus:border-amber-500">
             <button v-for="m in strategyMonsters" :key="currentVersion + '_st_' + m.id + m.name" @click="selectedStrategyMonster = m"
-              :class="['w-full text-left px-3 py-2.5 rounded-xl text-xs transition flex items-center justify-between',
+              :class="['w-full text-left px-2.5 py-2 rounded-xl text-xs transition flex items-center justify-between gap-2',
                 selectedStrategyMonster && selectedStrategyMonster.id === m.id && selectedStrategyMonster.name === m.name ? 'bg-amber-500/20 border border-amber-500 text-amber-200 font-bold' : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800 border border-transparent']">
-              <span class="truncate">{{ getStageIcon(m.stage) }} {{ m.name }} <span class="text-slate-500 font-normal">({{ m.jpName }})</span></span>
-              <span class="text-[10px] text-slate-500 font-mono ml-2">#{{ m.id }}</span>
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 bg-slate-950 flex items-center justify-center border border-cyan-500/30 rounded-lg overflow-hidden flex-shrink-0">
+                  <template v-if="!m.imgFailed && (m.imgStage || 0) < 8">
+                    <img v-show="!animEnabled || animFrame === 0 || m.frame2Failed || (m.frame2Stage || 0) >= 8"
+                      :src="getSpriteSrc(m)" :alt="m.name"
+                      @error="handleImgError(m)"
+                      class="w-7 h-7 object-contain pixel-art">
+                    <img v-if="!m.frame2Failed && (m.frame2Stage || 0) < 8"
+                      v-show="animEnabled && animFrame === 1"
+                      :src="getFrame2Src(m)" :alt="m.name + ' frame 2'"
+                      @error="handleFrame2Error(m)"
+                      class="w-7 h-7 object-contain pixel-art">
+                  </template>
+                  <monster-icon v-else :monster="m" :size="24"></monster-icon>
+                </span>
+                <span class="truncate">{{ m.name }} <span class="text-slate-500 font-normal">({{ m.jpName }})</span></span>
+              </span>
+              <span class="text-[10px] text-slate-500 font-mono flex-shrink-0">#{{ m.id }}</span>
             </button>
           </div>
 
           <div class="md:col-span-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 md:p-6 space-y-6">
             <div v-if="selectedStrategyMonster">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div>
-                  <span class="text-xs font-mono text-amber-400">{{ currentVersion }} #{{ selectedStrategyMonster.id }} ・ {{ selectedStrategyMonster.stage }} ・ {{ selectedStrategyMonster.attribute }} ・ ❤️ {{ selectedStrategyMonster.careHearts }}</span>
-                  <h3 class="text-2xl font-bold text-white mt-0.5">{{ selectedStrategyMonster.name }} <span class="text-sm text-slate-400 font-mono">({{ selectedStrategyMonster.jpName }})</span></h3>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-4 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-14 h-14 bg-slate-950 flex items-center justify-center border border-cyan-400/50 rounded-xl overflow-hidden flex-shrink-0">
+                    <template v-if="!selectedStrategyMonster.imgFailed && (selectedStrategyMonster.imgStage || 0) < 8">
+                      <img v-show="!animEnabled || animFrame === 0 || selectedStrategyMonster.frame2Failed || (selectedStrategyMonster.frame2Stage || 0) >= 8"
+                        :src="getSpriteSrc(selectedStrategyMonster)" :alt="selectedStrategyMonster.name"
+                        @error="handleImgError(selectedStrategyMonster)"
+                        class="w-12 h-12 object-contain pixel-art">
+                      <img v-if="!selectedStrategyMonster.frame2Failed && (selectedStrategyMonster.frame2Stage || 0) < 8"
+                        v-show="animEnabled && animFrame === 1"
+                        :src="getFrame2Src(selectedStrategyMonster)" :alt="selectedStrategyMonster.name + ' frame 2'"
+                        @error="handleFrame2Error(selectedStrategyMonster)"
+                        class="w-12 h-12 object-contain pixel-art">
+                    </template>
+                    <monster-icon v-else :monster="selectedStrategyMonster" :size="40"></monster-icon>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-xs font-mono text-amber-400">{{ currentVersion }} #{{ selectedStrategyMonster.id }} ・ {{ selectedStrategyMonster.stage }} ・ {{ selectedStrategyMonster.attribute }} ・ ❤️ {{ selectedStrategyMonster.careHearts }}</span>
+                    <h3 class="text-2xl font-bold text-white mt-0.5 truncate">{{ selectedStrategyMonster.name }} <span class="text-sm text-slate-400 font-mono">({{ selectedStrategyMonster.jpName }})</span></h3>
+                  </div>
                 </div>
-                <button @click="activeMonster = selectedStrategyMonster" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <button @click="activeMonster = selectedStrategyMonster" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex-shrink-0">
                   完整育成參數
                 </button>
               </div>
@@ -432,7 +464,29 @@
                 </div>
                 <div v-else class="space-y-3">
                   <div v-for="(evo, idx) in selectedStrategyMonster.evolutions" :key="idx" class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                    <div class="font-bold text-sm text-amber-300 mb-2">路線 {{ idx + 1 }}：進化為 <span class="text-cyan-300">{{ evo.target }}</span></div>
+                    <div class="flex items-center gap-3 mb-2">
+                      <div v-if="findMonsterByName(evo.target)" @click="selectedStrategyMonster = findMonsterByName(evo.target)"
+                        title="點擊切換檢視此數碼獸"
+                        class="w-11 h-11 bg-slate-950 flex items-center justify-center border border-cyan-500/40 hover:border-yellow-400/80 rounded-lg overflow-hidden cursor-pointer flex-shrink-0">
+                        <template v-if="!findMonsterByName(evo.target).imgFailed && (findMonsterByName(evo.target).imgStage || 0) < 8">
+                          <img v-show="!animEnabled || animFrame === 0 || findMonsterByName(evo.target).frame2Failed || (findMonsterByName(evo.target).frame2Stage || 0) >= 8"
+                            :src="getSpriteSrc(findMonsterByName(evo.target))" :alt="evo.target"
+                            @error="handleImgError(findMonsterByName(evo.target))"
+                            class="w-9 h-9 object-contain pixel-art">
+                          <img v-if="!findMonsterByName(evo.target).frame2Failed && (findMonsterByName(evo.target).frame2Stage || 0) < 8"
+                            v-show="animEnabled && animFrame === 1"
+                            :src="getFrame2Src(findMonsterByName(evo.target))" :alt="evo.target + ' frame 2'"
+                            @error="handleFrame2Error(findMonsterByName(evo.target))"
+                            class="w-9 h-9 object-contain pixel-art">
+                        </template>
+                        <monster-icon v-else :monster="findMonsterByName(evo.target)" :size="32"></monster-icon>
+                      </div>
+                      <div class="font-bold text-sm text-amber-300">
+                        路線 {{ idx + 1 }}：進化為
+                        <span class="text-cyan-300 cursor-pointer hover:text-yellow-300 transition"
+                          @click="findMonsterByName(evo.target) && (selectedStrategyMonster = findMonsterByName(evo.target))">{{ evo.target }}</span>
+                      </div>
+                    </div>
                     <div v-if="Object.keys(evo.conditions).length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                       <div v-for="(v, k) in evo.conditions" :key="k" class="bg-slate-950 border border-slate-800/80 rounded-lg p-2">
                         <span class="text-slate-400 block">{{ k }}</span>
